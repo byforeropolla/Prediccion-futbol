@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predicciones Fútbol – AI-Powered Soccer Pools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --green:       #00c853;
+  --green-dark:  #007a35;
+  --green-glow:  rgba(0,200,83,.25);
+  --accent:      #ffe135;
+  --accent-dark: #d4a017;
+  --bg:          #0d1117;
+  --surface:     #161b22;
+  --surface2:    #21262d;
+  --border:      #30363d;
+  --text:        #e6edf3;
+  --muted:       #7d8590;
+  --white:       #ffffff;
+  --radius:      14px;
+  --nav-h:       64px;
+  --ai-purple:   #a855f7;
+  --ai-pink:     #ec4899;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── ANIMATED BG ─── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 10%,rgba(0,200,83,.08) 0%,transparent 70%),
+    radial-gradient(ellipse 500px 350px at 80% 80%,rgba(168,85,247,.06) 0%,transparent 70%);
+}
+
+/* ── NAVBAR ─── */
+.navbar{
+  height:var(--nav-h);background:rgba(13,17,23,.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;
+  justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:200;
+}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.logo-mark{
+  width:40px;height:40px;background:linear-gradient(135deg,var(--green),var(--green-dark));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;box-shadow:0 0 16px var(--green-glow);flex-shrink:0;
+}
+.logo-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--white);letter-spacing:.5px;line-height:1}
+.logo-name em{color:var(--green);font-style:normal}
+.logo-sub{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+
+.nav-center{display:flex;gap:4px}
+.nav-tab{
+  padding:7px 18px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;
+  color:var(--muted);border:none;background:none;font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.nav-tab:hover{color:var(--text);background:var(--surface)}
+.nav-tab.active{color:var(--bg);background:var(--green);font-weight:700}
+
+.nav-right{display:flex;align-items:center;gap:10px}
+.lang-toggle{
+  display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:50px;
+  padding:3px;gap:2px;
+}
+.lang-btn{
+  padding:5px 12px;border-radius:50px;font-size:11px;font-weight:700;cursor:pointer;
+  border:none;background:none;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.lang-btn.active{background:var(--green);color:var(--bg)}
+
+.btn-login{
+  background:var(--green);color:var(--bg);border:none;padding:9px 22px;
+  border-radius:50px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .2s;box-shadow:0 0 14px var(--green-glow);
+}
+.btn-login:hover{background:#00e060;box-shadow:0 0 22px var(--green-glow)}
+
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;
+  color:var(--bg);cursor:pointer;border:2px solid var(--green-dark);
+}
+.nav-user{display:flex;align-items:center;gap:9px;cursor:pointer;padding:4px 12px 4px 4px;border-radius:50px;transition:background .2s}
+.nav-user:hover{background:var(--surface2)}
+.nav-uname{font-size:13px;font-weight:700;color:var(--text)}
+
+/* ── PAGES ─── */
+.page{display:none;position:relative;z-index:1}
+.page.visible{display:block}
+#login-page.visible{display:flex}
+
+/* ══════════════════════════════════════════════
+   LOGIN PAGE
+══════════════════════════════════════════════ */
+#login-page{
+  min-height:calc(100vh - var(--nav-h));align-items:center;justify-content:center;
+  padding:40px 20px;
+}
+.login-wrap{display:flex;max-width:920px;width:100%;gap:60px;align-items:center}
+
+.login-hero{flex:1;display:flex;flex-direction:column;gap:20px}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  background:linear-gradient(90deg,rgba(0,200,83,.15),rgba(168,85,247,.12));
+  border:1px solid rgba(0,200,83,.25);border-radius:50px;
+  padding:6px 16px;font-size:12px;font-weight:700;color:var(--green);width:fit-content;
+}
+.login-hero h1{
+  font-family:'Barlow Condensed',sans-serif;font-size:50px;font-weight:900;
+  line-height:1.05;color:var(--white);
+}
+.login-hero h1 span{color:var(--green)}
+.login-hero p{font-size:15px;color:var(--muted);line-height:1.65;max-width:440px}
+.feature-list{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.feat{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--text)}
+.feat-icon{
+  width:30px;height:30px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;
+}
+.ai-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:50px;
+  background:linear-gradient(90deg,rgba(168,85,247,.2),rgba(236,72,153,.15));
+  border:1px solid rgba(168,85,247,.3);font-size:11px;font-weight:700;color:var(--ai-purple);
+  width:fit-content;margin-top:8px;
+}
+
+/* CARD */
+.login-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:38px 34px;width:390px;flex-shrink:0;
+  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(0,200,83,.05);
+}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--white);text-align:center;margin-bottom:4px}
+.card-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:26px}
+
+.soc-btns{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+.soc-btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;padding:12px;
+  border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;border:none;transition:all .2s;
+}
+.soc-btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn-google{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-facebook{background:#1877f2;color:white}
+
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0}
+.div-line{flex:1;height:1px;background:var(--border)}
+.div-txt{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap}
+
+.fl{font-size:12px;font-weight:700;color:var(--text);display:block;margin-bottom:6px}
+.fi{
+  width:100%;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.fi:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-glow)}
+.fi::placeholder{color:var(--muted)}
+.fg{margin-bottom:14px}
+.forgot{display:block;text-align:right;font-size:12px;color:var(--green);font-weight:600;cursor:pointer;margin-top:-6px;margin-bottom:14px}
+.forgot:hover{text-decoration:underline}
+
+.btn-main{
+  width:100%;padding:13px;background:var(--green);color:var(--bg);border:none;
+  border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:800;
+  cursor:pointer;transition:all .2s;letter-spacing:.3px;
+}
+.btn-main:hover{background:#00e060;box-shadow:0 4px 20px var(--green-glow)}
+.reg-link{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
+.reg-link a{color:var(--green);font-weight:700;cursor:pointer}
+.reg-link a:hover{text-decoration:underline}
+.err-box{
+  background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);
+  border-radius:9px;padding:10px 14px;font-size:13px;color:#f87171;
+  font-weight:600;margin-bottom:14px;display:none;
+}
+.err-box.visible{display:block}
+
+/* ══════════════════════════════════════════════
+   DASHBOARD (MIS GRUPOS)
+══════════════════════════════════════════════ */
+#dashboard{padding:28px 24px;max-width:1100px;margin:0 auto}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.pt{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:var(--white)}
+.btn-new{
+  display:flex;align-items:center;gap:7px;background:var(--green);color:var(--bg);
+  border:none;padding:10px 22px;border-radius:50px;font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 16px var(--green-glow);
+}
+.btn-new:hover{background:#00e060;transform:translateY(-1px)}
+
+.tabs-bar{
+  display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:5px;margin-bottom:24px;width:fit-content;
+}
+.tbtn{
+  padding:8px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;
+  color:var(--muted);border:none;background:none;font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.tbtn:hover{color:var(--text)}
+.tbtn.active{background:var(--green);color:var(--bg)}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+
+.gcard{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.gcard:hover{transform:translateY(-4px);border-color:rgba(0,200,83,.3);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+
+.gbanner{
+  height:96px;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.gbanner::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.bemoji{font-size:44px;z-index:1;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5))}
+.gbadge{
+  position:absolute;top:10px;right:10px;z-index:2;
+  background:rgba(13,17,23,.8);backdrop-filter:blur(6px);
+  padding:3px 10px;border-radius:50px;font-size:10px;font-weight:800;color:var(--green);
+  border:1px solid rgba(0,200,83,.3);
+}
+.gbody{padding:16px}
+.gtournament{font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.gname{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--white);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmeta{display:flex;gap:14px;font-size:11px;color:var(--muted);font-weight:600}
+
+.gfooter{
+  padding:12px 16px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;background:var(--surface2);
+}
+.rank-pos{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--green)}
+.rank-of{font-size:11px;color:var(--muted);font-weight:600}
+.pts-num{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--white);line-height:1;text-align:right}
+.pts-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;text-align:right}
+
+/* ══════════════════════════════════════════════
+   AI PANEL
+══════════════════════════════════════════════ */
+#ai-page{padding:28px 24px;max-width:900px;margin:0 auto}
+.ai-header{margin-bottom:28px}
+.ai-title{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:var(--white)}
+.ai-subtitle{font-size:14px;color:var(--muted);margin-top:4px}
+
+.ai-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:32px}
+.ai-quickcard{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:18px;cursor:pointer;transition:all .2s;
+  border-top:2px solid transparent;
+}
+.ai-quickcard:hover{border-color:var(--ai-purple);border-top-color:var(--ai-purple);background:var(--surface2)}
+.ai-qc-icon{font-size:28px;margin-bottom:10px}
+.ai-qc-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.ai-qc-desc{font-size:11px;color:var(--muted);line-height:1.5}
+
+.chat-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+}
+.chat-header{
+  padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(90deg,rgba(168,85,247,.08),rgba(236,72,153,.06));
+}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--ai-purple);box-shadow:0 0 8px var(--ai-purple);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.chat-header-title{font-size:14px;font-weight:700;color:var(--white)}
+.chat-header-sub{font-size:11px;color:var(--muted)}
+
+.chat-msgs{height:380px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.chat-msgs::-webkit-scrollbar{width:4px}
+.chat-msgs::-webkit-scrollbar-track{background:transparent}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.msg{display:flex;gap:10px;align-items:flex-start;animation:msgIn .3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.msg-icon{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-size:13px;font-weight:800;
+}
+.msg-icon.ai{background:linear-gradient(135deg,var(--ai-purple),var(--ai-pink));color:white;font-size:14px}
+.msg-icon.user-i{background:linear-gradient(135deg,var(--green),var(--green-dark));color:var(--bg)}
+.bubble{
+  max-width:78%;padding:12px 16px;border-radius:14px;font-size:13px;line-height:1.6;
+}
+.bubble.ai-b{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-top-left-radius:4px}
+.bubble.user-b{background:linear-gradient(135deg,var(--green-dark),#005a25);color:white;border-top-right-radius:4px}
+.bubble strong{color:var(--green);font-weight:700}
+.bubble em{color:var(--accent);font-style:normal;font-weight:600}
+
+.thinking{display:flex;gap:5px;align-items:center;padding:14px 16px}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce .9s infinite}
+.tdot:nth-child(2){animation-delay:.15s}
+.tdot:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:scale(.8);opacity:.5}40%{transform:scale(1.1);opacity:1}}
+
+.chat-input-row{
+  padding:14px 16px;border-top:1px solid var(--border);display:flex;gap:10px;
+  background:var(--surface2);
+}
+.chat-input{
+  flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);
+  outline:none;transition:border-color .2s;resize:none;
+}
+.chat-input:focus{border-color:var(--ai-purple);box-shadow:0 0 0 3px rgba(168,85,247,.15)}
+.chat-input::placeholder{color:var(--muted)}
+.send-btn{
+  background:linear-gradient(135deg,var(--ai-purple),var(--ai-pink));color:white;
+  border:none;padding:11px 20px;border-radius:10px;font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.send-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ══════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;
+  display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);
+}
+.overlay.visible{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:36px;width:100%;max-width:460px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:var(--white)}
+.mcls{
+  width:32px;height:32px;border-radius:50%;border:none;background:var(--surface2);
+  color:var(--muted);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:background .2s;
+}
+.mcls:hover{background:var(--border);color:var(--text)}
+.t-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+.topt{
+  border:1.5px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;
+  cursor:pointer;transition:all .2s;font-size:12px;font-weight:700;color:var(--muted);background:var(--surface2);
+}
+.topt:hover{border-color:var(--green);color:var(--text)}
+.topt.sel{border-color:var(--green);background:rgba(0,200,83,.1);color:var(--green)}
+.topt span{font-size:26px;display:block;margin-bottom:6px}
+
+/* ── TOAST ─── */
+.toast{
+  position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:13px 20px;border-radius:12px;font-size:13px;font-weight:600;
+  box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:400;opacity:0;transform:translateY(10px);
+  transition:opacity .3s,transform .3s;pointer-events:none;max-width:320px;
+}
+.toast.visible{opacity:1;transform:translateY(0)}
+
+/* ── SPINNER ─── */
+.spinner{
+  width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:white;
+  border-radius:50%;animation:spin .6s linear infinite;display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-row{display:inline-flex;align-items:center;gap:8px}
+
+/* ── API KEY NOTICE ─── */
+.api-notice{
+  background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);
+  border-radius:12px;padding:16px 18px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start;
+}
+.api-notice-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.api-notice-text{font-size:13px;color:var(--muted);line-height:1.5}
+.api-notice-text strong{color:var(--text)}
+.api-key-input{
+  width:100%;margin-top:8px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:9px 12px;font-family:monospace;font-size:12px;
+  color:var(--ai-purple);outline:none;transition:border-color .2s;
+}
+.api-key-input:focus{border-color:var(--ai-purple)}
+.api-key-input::placeholder{color:var(--muted)}
+.btn-save-key{
+  margin-top:8px;background:rgba(168,85,247,.2);border:1px solid rgba(168,85,247,.4);
+  color:var(--ai-purple);padding:7px 16px;border-radius:8px;font-size:12px;font-weight:700;
+  cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.btn-save-key:hover{background:rgba(168,85,247,.3)}
+
+/* ── EMPTY STATE ─── */
+.empty{display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:72px 20px;text-align:center}
+.empty.visible{display:flex}
+.empty-ring{
+  width:110px;height:110px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(0,200,83,.12),rgba(168,85,247,.08));
+  border:1.5px solid rgba(0,200,83,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;margin-bottom:24px;
+  box-shadow:0 0 40px rgba(0,200,83,.08);
+}
+.empty h3{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;
+  color:var(--white);margin-bottom:8px}
+.empty p{font-size:14px;color:var(--muted);max-width:320px;line-height:1.6;margin-bottom:28px}
+.empty-cta{
+  display:flex;align-items:center;gap:8px;
+  background:var(--green);color:var(--bg);border:none;padding:12px 26px;
+  border-radius:50px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:800;
+  cursor:pointer;transition:all .2s;box-shadow:0 4px 18px var(--green-glow);
+}
+.empty-cta:hover{background:#00e060;transform:translateY(-1px)}
+
+/* ── USER DROPDOWN ─── */
+.nav-user{position:relative}
+.user-dropdown{
+  position:absolute;top:calc(100% + 10px);right:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:8px;min-width:200px;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+  display:none;flex-direction:column;gap:2px;
+  animation:slideUp .18s ease;z-index:300;
+}
+.user-dropdown.open{display:flex}
+.dropdown-header{
+  padding:10px 12px 12px;border-bottom:1px solid var(--border);margin-bottom:4px;
+}
+.dropdown-name{font-size:14px;font-weight:700;color:var(--white)}
+.dropdown-email{font-size:11px;color:var(--muted);margin-top:2px}
+.dropdown-item{
+  display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;
+  font-size:13px;font-weight:600;color:var(--text);cursor:pointer;
+  border:none;background:none;font-family:'DM Sans',sans-serif;width:100%;text-align:left;
+  transition:background .15s;
+}
+.dropdown-item:hover{background:var(--surface2)}
+.dropdown-item.logout{color:#f87171}
+.dropdown-item.logout:hover{background:rgba(239,68,68,.1)}
+
+/* ── MATCH CARDS ─── */
+.match-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  transition:border-color .2s;
+}
+.match-card:hover{border-color:rgba(0,200,83,.25)}
+.match-card.predicted{border-left:3px solid var(--green)}
+.team-block{display:flex;align-items:center;gap:10px;flex:1}
+.team-block.away{flex-direction:row-reverse;text-align:right}
+.team-flag{font-size:26px;flex-shrink:0}
+.team-name{font-size:14px;font-weight:700;color:var(--white)}
+.team-name small{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.score-inputs{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.score-inp{
+  width:46px;height:46px;background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:10px;text-align:center;font-family:'Barlow Condensed',sans-serif;
+  font-size:24px;font-weight:800;color:var(--white);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.score-inp:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-glow)}
+.score-inp::placeholder{color:var(--border);font-size:18px}
+.score-sep{font-size:22px;font-weight:900;color:var(--muted)}
+.match-meta{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;min-width:76px}
+.match-date{font-size:11px;color:var(--muted);font-weight:600;text-align:center}
+.match-status{font-size:10px;font-weight:800;padding:3px 8px;border-radius:50px}
+.status-upcoming{background:rgba(0,200,83,.1);color:var(--green)}
+.status-live{background:rgba(239,68,68,.15);color:#f87171}
+.status-done{background:var(--surface2);color:var(--muted)}
+.lb-row{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px 18px;display:flex;align-items:center;gap:16px;
+}
+.lb-pos{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--muted);width:32px;text-align:center}
+.lb-pos.gold{color:#fbbf24}.lb-pos.silver{color:#9ca3af}.lb-pos.bronze{color:#d97706}
+.lb-name{flex:1;font-size:14px;font-weight:700;color:var(--white)}
+.lb-pts{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--green)}
+.lb-pts-lbl{font-size:10px;color:var(--muted);font-weight:600}
+
+@media(max-width:700px){
+  .login-hero{display:none}
+  .login-card{width:100%;padding:26px 22px}
+  .cards-grid{grid-template-columns:1fr}
+  .nav-center{display:none}
+  .ai-cards{grid-template-columns:1fr 1fr}
+  .match-card{flex-wrap:wrap}
+  .score-inputs{order:3;width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ NAVBAR ════════════════════ -->
+<nav class="navbar">
+  <div class="logo" onclick="goHome()">
+    <div class="logo-mark">⚽</div>
+    <div>
+      <div class="logo-name">Predicciones <em>Fútbol</em></div>
+      <div class="logo-sub" data-i18n="logo_sub">AI-Powered Soccer Pools</div>
+    </div>
+  </div>
+
+  <div class="nav-center" id="nav-tabs" style="display:none">
+    <button class="nav-tab active" onclick="showPage('dashboard',this)" data-i18n="nav_groups">My Groups</button>
+    <button class="nav-tab" onclick="showPage('ai-page',this)" data-i18n="nav_ai">✨ AI Assistant</button>
+    <button class="nav-tab" onclick="showPage('torneos-page',this)" data-i18n="nav_tournaments">Tournaments</button>
+  </div>
+
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
+      <button class="lang-btn" onclick="setLang('es',this)">ES</button>
+    </div>
+    <div id="nav-out">
+      <button class="btn-login" onclick="showPage('login-page')" data-i18n="nav_login">Log in</button>
+    </div>
+    <div id="nav-in" style="display:none">
+      <div class="nav-user" id="nav-user-wrap" onclick="toggleDropdown()">
+        <div class="avatar" id="nav-av">?</div>
+        <span class="nav-uname" id="nav-uname"></span>
+        <span style="color:var(--muted);font-size:11px;margin-left:2px">▾</span>
+        <div class="user-dropdown" id="user-dropdown" onclick="event.stopPropagation()">
+          <div class="dropdown-header">
+            <div class="dropdown-name" id="dd-name"></div>
+            <div class="dropdown-email" id="dd-email"></div>
+          </div>
+          <button class="dropdown-item" onclick="goDashboard()">⚽ <span data-i18n="nav_groups">My Groups</span></button>
+          <button class="dropdown-item" onclick="goAI()">✨ <span data-i18n="nav_ai">AI Assistant</span></button>
+          <button class="dropdown-item logout" onclick="doLogout()">→ <span data-i18n="logout">Log Out</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════════ LOGIN PAGE ════════════════════ -->
+<div class="page visible" id="login-page">
+  <div class="login-wrap">
+    <div class="login-hero">
+      <div class="hero-pill">⚽ <span data-i18n="hero_pill">The #1 AI Soccer Pool Platform</span></div>
+      <h1 data-i18n-html="hero_h1">Predict Results,<br><span>Win with Friends!</span></h1>
+      <p data-i18n="hero_p">The easiest way to create and play online soccer pools. Compete with friends, family, and coworkers in the most exciting tournaments — powered by AI predictions.</p>
+      <div class="feature-list">
+        <div class="feat"><div class="feat-icon">🏆</div><span data-i18n="feat1">World Cup 2026, Champions League & more</span></div>
+        <div class="feat"><div class="feat-icon">📊</div><span data-i18n="feat2">Real-time leaderboards & live scores</span></div>
+        <div class="feat"><div class="feat-icon">🔔</div><span data-i18n="feat3">Notifications on results & points</span></div>
+        <div class="feat"><div class="feat-icon">✨</div><span data-i18n="feat4">AI-powered match predictions & insights</span></div>
+      </div>
+      <div class="ai-badge">✨ <span data-i18n="ai_badge">Powered by Claude AI — Smart Predictions Inside</span></div>
+    </div>
+
+    <div class="login-card">
+      <div class="card-title" data-i18n="login_title">Sign In</div>
+      <div class="card-sub" data-i18n="login_sub">Enter your Predicciones Fútbol account</div>
+
+      <div class="soc-btns">
+        <button class="soc-btn btn-google" onclick="socialLogin('Google')">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span data-i18n="google_btn">Continue with Google</span>
+        </button>
+        <button class="soc-btn btn-facebook" onclick="socialLogin('Facebook')">
+          <svg width="18" height="18" fill="white" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          <span data-i18n="fb_btn">Continue with Facebook</span>
+        </button>
+      </div>
+
+      <div class="divider"><div class="div-line"></div><span class="div-txt" data-i18n="or_email">OR SIGN IN WITH EMAIL</span><div class="div-line"></div></div>
+
+      <div class="err-box" id="login-err">❌ <span data-i18n="login_err">Incorrect email or password. Please try again.</span></div>
+
+      <div class="fg"><label class="fl" data-i18n="name_lbl">Your name</label>
+        <input class="fi" type="text" id="nm" placeholder="e.g. Alex Rivera" autocomplete="name"></div>
+      <div class="fg"><label class="fl" data-i18n="email_lbl">Email address</label>
+        <input class="fi" type="email" id="em" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="fg"><label class="fl" data-i18n="pass_lbl">Password</label>
+        <input class="fi" type="password" id="pw" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <a class="forgot" data-i18n="forgot">Forgot password?</a>
+
+      <button class="btn-main" id="login-btn" onclick="doLogin()" data-i18n="login_btn">Sign In</button>
+      <div class="reg-link"><span data-i18n="no_account">New here?</span> <a onclick="showToast('✅ '+T('redirect_register'))" data-i18n="register">Create free account</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ DASHBOARD ════════════════════ -->
+<div class="page" id="dashboard">
+  <div class="ph">
+    <h1 class="pt" data-i18n="my_groups_title">⚽ My Groups</h1>
+    <button class="btn-new" onclick="showModal()">+ <span data-i18n="create_pool">Create Pool</span></button>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tbtn active" onclick="filterG('active',this)" data-i18n="tab_active">Active</button>
+    <button class="tbtn" onclick="filterG('finished',this)" data-i18n="tab_finished">Finished</button>
+    <button class="tbtn" onclick="filterG('invites',this)" data-i18n="tab_invites">Invitations</button>
+  </div>
+
+  <div class="cards-grid" id="cards-grid"></div>
+  <div class="empty visible" id="empty-state">
+    <div class="empty-ring">⚽</div>
+    <h3 data-i18n="empty_title">No groups yet</h3>
+    <p data-i18n="empty_sub">Create your first pool and invite friends, family or coworkers to compete</p>
+    <button class="empty-cta" onclick="showModal()">+ <span data-i18n="create_pool">Create Pool</span></button>
+  </div>
+</div>
+
+<!-- ════════════════════ AI PAGE ════════════════════ -->
+<div class="page" id="ai-page">
+  <div class="ai-header">
+    <div class="ai-title">✨ <span data-i18n="ai_page_title">AI Assistant</span></div>
+    <div class="ai-subtitle" data-i18n="ai_page_sub">Ask anything about soccer predictions, match analysis, and your groups</div>
+  </div>
+
+  <!-- API Key Setup -->
+  <div class="api-notice" id="api-notice">
+    <div class="api-notice-icon">🔑</div>
+    <div class="api-notice-text">
+      <strong data-i18n="api_key_title">Enter your Anthropic API Key to activate AI features</strong><br>
+      <span data-i18n="api_key_desc">Your key is stored locally in your browser and never sent to any server other than Anthropic's API.</span>
+      <input class="api-key-input" id="api-key-input" type="password" placeholder="sk-ant-api03-..." />
+      <button class="btn-save-key" onclick="saveApiKey()" data-i18n="save_key">Save Key & Activate</button>
+    </div>
+  </div>
+
+  <!-- Quick Action Cards -->
+  <div class="ai-cards">
+    <div class="ai-quickcard" onclick="sendQuick('ai_q1')">
+      <div class="ai-qc-icon">🔮</div>
+      <div class="ai-qc-title" data-i18n="ai_q1_title">Predict Next Match</div>
+      <div class="ai-qc-desc" data-i18n="ai_q1_desc">Get AI odds and score predictions for upcoming games</div>
+    </div>
+    <div class="ai-quickcard" onclick="sendQuick('ai_q2')">
+      <div class="ai-qc-icon">📊</div>
+      <div class="ai-qc-title" data-i18n="ai_q2_title">Analyze My Group</div>
+      <div class="ai-qc-desc" data-i18n="ai_q2_desc">Get strategy tips to climb your group's leaderboard</div>
+    </div>
+    <div class="ai-quickcard" onclick="sendQuick('ai_q3')">
+      <div class="ai-qc-icon">🌍</div>
+      <div class="ai-qc-title" data-i18n="ai_q3_title">World Cup 2026 Picks</div>
+      <div class="ai-qc-desc" data-i18n="ai_q3_desc">AI-powered favorite and dark horse team picks</div>
+    </div>
+    <div class="ai-quickcard" onclick="sendQuick('ai_q4')">
+      <div class="ai-qc-icon">💡</div>
+      <div class="ai-qc-title" data-i18n="ai_q4_title">Prediction Strategy</div>
+      <div class="ai-qc-desc" data-i18n="ai_q4_desc">Learn optimal scoring strategies for your pool</div>
+    </div>
+  </div>
+
+  <!-- Chat Box -->
+  <div class="chat-box">
+    <div class="chat-header">
+      <div class="ai-dot"></div>
+      <div>
+        <div class="chat-header-title" data-i18n="chat_title">Predicciones AI</div>
+        <div class="chat-header-sub" data-i18n="chat_sub">Powered by Claude · Always ready to help</div>
+      </div>
+    </div>
+    <div class="chat-msgs" id="chat-msgs">
+      <!-- Messages injected here -->
+    </div>
+    <div class="chat-input-row">
+      <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask about predictions, matches, strategy..." 
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMsg()">
+        <span data-i18n="send">Send ↑</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ TOURNAMENTS PAGE ════════════════════ -->
+<div class="page" id="torneos-page">
+  <div class="ph"><h1 class="pt" data-i18n="tournaments_title">🏆 Tournaments</h1></div>
+  <div class="cards-grid" id="tournaments-grid"></div>
+</div>
+
+<!-- ════════════════════ GROUP DETAIL PAGE ════════════════════ -->
+<div class="page" id="group-detail">
+  <div style="max-width:860px;margin:0 auto;padding:24px">
+
+    <!-- Back + header -->
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
+      <button onclick="backToDashboard()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 16px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px">← Back</button>
+      <div id="gd-banner-dot" style="width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px"></div>
+      <div>
+        <div id="gd-name" style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--white)"></div>
+        <div id="gd-tournament" style="font-size:12px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.6px"></div>
+      </div>
+    </div>
+
+    <!-- Inner tabs -->
+    <div class="tabs-bar" style="margin-bottom:24px">
+      <button class="tbtn active" id="pred-tab" onclick="switchGroupTab('predictions',this)">⚽ Predictions</button>
+      <button class="tbtn" id="lb-tab" onclick="switchGroupTab('leaderboard',this)">🏅 Leaderboard</button>
+    </div>
+
+    <!-- PREDICTIONS TAB -->
+    <div id="tab-predictions">
+      <div id="matches-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      <button id="save-preds-btn" onclick="savePredictions()" style="margin-top:24px;background:var(--green);color:var(--bg);border:none;padding:13px 36px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 18px var(--green-glow);transition:all .2s" onmouseover="this.style.background='#00e060'" onmouseout="this.style.background='var(--green)'">
+        💾 Save Predictions
+      </button>
+    </div>
+
+    <!-- LEADERBOARD TAB -->
+    <div id="tab-leaderboard" style="display:none">
+      <div id="leaderboard-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════ CREATE MODAL ════════════════════ -->
+<div class="overlay" id="modal" onclick="if(event.target===this)hideModal()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" data-i18n="modal_title">Create New Pool</div>
+      <button class="mcls" onclick="hideModal()">✕</button>
+    </div>
+    <div class="fg"><label class="fl" data-i18n="group_name_lbl">Group name</label>
+      <input class="fi" type="text" id="gname" data-i18n-ph="group_name_ph" placeholder="e.g. Office Champions 2026"></div>
+    <div class="fg">
+      <label class="fl" data-i18n="select_tournament">Select tournament</label>
+      <div class="t-grid">
+        <div class="topt sel" onclick="selT(this)"><span>🌍</span><span data-i18n="t_world">World Cup 2026</span></div>
+        <div class="topt" onclick="selT(this)"><span>⭐</span><span data-i18n="t_ucl">Champions League</span></div>
+        <div class="topt" onclick="selT(this)"><span>🏆</span><span data-i18n="t_copa">Copa América</span></div>
+        <div class="topt" onclick="selT(this)"><span>🇺🇸</span><span data-i18n="t_elim">Qualifiers</span></div>
+      </div>
+    </div>
+    <button class="btn-main" onclick="createGroup()" data-i18n="create_pool_btn">Create Pool</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════ SCRIPT ════════════════════ -->
+<script>
+// ─── i18n ────────────────────────────────────────────────────────────────────
+const LANGS = {
+  en: {
+    logo_sub:'AI-Powered Soccer Pools', nav_groups:'My Groups', nav_ai:'✨ AI Assistant',
+    nav_tournaments:'Tournaments', nav_login:'Log in',
+    hero_pill:'The #1 AI Soccer Pool Platform',
+    hero_h1:'Predict Results,<br><span>Win with Friends!</span>',
+    hero_p:'The easiest way to create and play online soccer pools. Compete with friends, family and coworkers in the most exciting tournaments — powered by AI predictions.',
+    feat1:'World Cup 2026, Champions League & more', feat2:'Real-time leaderboards & live scores',
+    feat3:'Notifications on results & points', feat4:'AI-powered match predictions & insights',
+    ai_badge:'Powered by Claude AI — Smart Predictions Inside',
+    login_title:'Sign In', login_sub:'Enter your Predicciones Fútbol account',
+    google_btn:'Continue with Google', fb_btn:'Continue with Facebook',
+    or_email:'OR SIGN IN WITH EMAIL', login_err:'Incorrect email or password. Please try again.',
+    name_lbl:'Your name',
+    email_lbl:'Email address', pass_lbl:'Password', forgot:'Forgot password?',
+    login_btn:'Sign In', no_account:'New here?', register:'Create free account',
+    redirect_register:'Redirecting to registration...',
+    my_groups_title:'⚽ My Groups', create_pool:'Create Pool',
+    tab_active:'Active', tab_finished:'Finished', tab_invites:'Invitations',
+    empty_title:'No groups yet', empty_sub:'Create your first pool and invite friends to compete',
+    ai_page_title:'AI Assistant', ai_page_sub:'Ask anything about soccer predictions, match analysis, and your groups',
+    api_key_title:'Enter your Anthropic API Key to activate AI features',
+    api_key_desc:"Your key is stored locally in your browser and never sent to any server other than Anthropic's API.",
+    save_key:'Save Key & Activate',
+    ai_q1_title:'Predict Next Match', ai_q1_desc:'Get AI odds and score predictions for upcoming games',
+    ai_q2_title:'Analyze My Group', ai_q2_desc:"Get strategy tips to climb your group's leaderboard",
+    ai_q3_title:'World Cup 2026 Picks', ai_q3_desc:'AI-powered favorite and dark horse team picks',
+    ai_q4_title:'Prediction Strategy', ai_q4_desc:'Learn optimal scoring strategies for your pool',
+    chat_title:'Predicciones AI', chat_sub:'Powered by Claude · Always ready to help',
+    send:'Send ↑',
+    tournaments_title:'🏆 Tournaments',
+    modal_title:'Create New Pool', group_name_lbl:'Group name',
+    group_name_ph:'e.g. Office Champions 2026', select_tournament:'Select tournament',
+    t_world:'World Cup 2026', t_ucl:'Champions League', t_copa:'Copa América', t_elim:'Qualifiers',
+    create_pool_btn:'Create Pool',
+    welcome:'Welcome back',
+    points:'pts', rank_of:'of', participants:'participants', matches:'matches',
+    accept:'Accept', decline:'Decline', invitation:'Invitation',
+    admin_badge:'👑 Admin', finished_badge:'✅ Finished',
+    ai_q1_prompt:'Predict the most exciting upcoming Champions League matches and give me score predictions with reasoning.',
+    ai_q2_prompt:'I\'m in a soccer pool group. Give me strategy tips on how to maximize my points — what to focus on when predicting match scores.',
+    ai_q3_prompt:'Analyze the top 5 favorites and 3 dark horses for the 2026 FIFA World Cup. Who should I pick to win it all?',
+    ai_q4_prompt:'Explain the best mathematical strategy for predicting soccer match scores in a pool — should I go for safe draws, upsets, or exact scores?',
+    ai_welcome:'👋 Hi! I\'m your AI soccer predictions assistant, powered by <strong>Claude</strong>. I can help you:\n\n• 🔮 Predict match outcomes and scores\n• 📊 Analyze your group strategy\n• 🌍 Break down World Cup 2026 contenders\n• 💡 Optimize your prediction approach\n\nWhat would you like to explore today?',
+    no_api_key:'⚠️ Please enter your Anthropic API key in the box above to enable AI features.',
+    key_saved:'✅ API key saved! AI features are now active.',
+    group_created:'🎉 Group created successfully!',
+    enter_group_name:'⚠️ Please enter a group name.',
+    invite_accepted:'✅ You joined the group!',
+    invite_declined:'🚫 Invitation declined.',
+    logout:'Log Out',
+  },
+  es: {
+    logo_sub:'Pollas de Fútbol con IA', nav_groups:'Mis Grupos', nav_ai:'✨ Asistente IA',
+    nav_tournaments:'Torneos', nav_login:'Iniciar Sesión',
+    hero_pill:'La plataforma #1 de pollas de fútbol con IA',
+    hero_h1:'¡Predice Resultados,<br><span>Gana con Amigos!</span>',
+    hero_p:'La forma más fácil de crear y jugar pollas de fútbol online. Compite con amigos, familiares y compañeros de trabajo en los torneos más emocionantes — potenciado con predicciones IA.',
+    feat1:'Mundial 2026, Champions League y más', feat2:'Tablas de posición en tiempo real',
+    feat3:'Notificaciones de resultados y puntos', feat4:'Predicciones de partidos con inteligencia artificial',
+    ai_badge:'Impulsado por Claude IA — Predicciones Inteligentes',
+    login_title:'Iniciar Sesión', login_sub:'Ingresa a tu cuenta de Predicciones Fútbol',
+    google_btn:'Continuar con Google', fb_btn:'Continuar con Facebook',
+    or_email:'O INGRESA CON TU CORREO', login_err:'Correo o contraseña incorrectos. Intenta de nuevo.',
+    name_lbl:'Tu nombre',
+    email_lbl:'Correo electrónico', pass_lbl:'Contraseña', forgot:'¿Olvidaste tu contraseña?',
+    login_btn:'Iniciar Sesión', no_account:'¿Eres nuevo?', register:'Crear cuenta gratis',
+    redirect_register:'Redirigiendo al registro...',
+    my_groups_title:'⚽ Mis Grupos', create_pool:'Crear Polla',
+    tab_active:'Activos', tab_finished:'Finalizados', tab_invites:'Invitaciones',
+    empty_title:'Aún no tienes grupos', empty_sub:'Crea tu primera polla e invita amigos a competir',
+    ai_page_title:'Asistente IA', ai_page_sub:'Pregunta lo que quieras sobre predicciones, análisis de partidos y tus grupos',
+    api_key_title:'Ingresa tu clave API de Anthropic para activar funciones de IA',
+    api_key_desc:'Tu clave se almacena localmente en tu navegador y nunca se envía a ningún servidor que no sea la API de Anthropic.',
+    save_key:'Guardar Clave y Activar',
+    ai_q1_title:'Predecir Próximo Partido', ai_q1_desc:'Obtén predicciones de marcadores y probabilidades con IA',
+    ai_q2_title:'Analizar Mi Grupo', ai_q2_desc:'Recibe consejos para escalar posiciones en tu grupo',
+    ai_q3_title:'Picks Mundial 2026', ai_q3_desc:'Favoritos y sorpresas del Mundial según la IA',
+    ai_q4_title:'Estrategia de Predicción', ai_q4_desc:'Aprende la estrategia óptima de puntuación para tu polla',
+    chat_title:'Predicciones IA', chat_sub:'Impulsado por Claude · Siempre listo para ayudar',
+    send:'Enviar ↑',
+    tournaments_title:'🏆 Torneos',
+    modal_title:'Crear Nueva Polla', group_name_lbl:'Nombre del grupo',
+    group_name_ph:'Ej: Los Cracks de la Oficina', select_tournament:'Selecciona el torneo',
+    t_world:'Mundial 2026', t_ucl:'Champions League', t_copa:'Copa América', t_elim:'Eliminatorias',
+    create_pool_btn:'Crear Polla',
+    welcome:'Bienvenido de nuevo',
+    points:'pts', rank_of:'de', participants:'participantes', matches:'partidos',
+    accept:'Aceptar', decline:'Rechazar', invitation:'Invitación',
+    admin_badge:'👑 Admin', finished_badge:'✅ Finalizado',
+    ai_q1_prompt:'Predice los partidos más emocionantes de Champions League y dame predicciones de marcadores con razonamiento.',
+    ai_q2_prompt:'Estoy en un grupo de polla de fútbol. Dame consejos estratégicos para maximizar mis puntos — ¿en qué debo enfocarme al predecir?',
+    ai_q3_prompt:'Analiza los 5 favoritos y 3 sorpresas del Mundial 2026. ¿A quién debo apostar para ganar el torneo?',
+    ai_q4_prompt:'Explica la mejor estrategia matemática para predecir marcadores en una polla — ¿conviene empates seguros, sorpresas o marcadores exactos?',
+    ai_welcome:'👋 ¡Hola! Soy tu asistente de predicciones de fútbol con IA, impulsado por <strong>Claude</strong>. Puedo ayudarte con:\n\n• 🔮 Predecir resultados y marcadores\n• 📊 Analizar tu estrategia en el grupo\n• 🌍 Analizar candidatos al Mundial 2026\n• 💡 Optimizar tu enfoque de predicción\n\n¿Qué te gustaría explorar hoy?',
+    no_api_key:'⚠️ Por favor ingresa tu clave API de Anthropic en el recuadro de arriba para habilitar las funciones de IA.',
+    key_saved:'✅ ¡Clave API guardada! Las funciones de IA están ahora activas.',
+    group_created:'🎉 ¡Grupo creado exitosamente!',
+    enter_group_name:'⚠️ Por favor ingresa un nombre para el grupo.',
+    invite_accepted:'✅ ¡Te uniste al grupo!',
+    invite_declined:'🚫 Invitación rechazada.',
+    logout:'Cerrar Sesión',
+  }
+};
+
+let lang = 'en';
+let apiKey = '';
+
+function T(key){ return (LANGS[lang]||LANGS.en)[key] || key; }
+
+function applyLang(){
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (T(k)) el.textContent = T(k);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const k = el.getAttribute('data-i18n-html');
+    if (T(k)) el.innerHTML = T(k);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (T(k)) el.placeholder = T(k);
+  });
+  // Update chat input placeholder
+  const ci = document.getElementById('chat-input');
+  if(ci) ci.placeholder = lang==='es' ? 'Pregunta sobre predicciones, partidos, estrategia...' : 'Ask about predictions, matches, strategy...';
+  // Re-render groups to update language
+  if(currentFilter) renderGroups(currentFilter);
+  renderTournaments();
+}
+
+function setLang(l, btn){
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyLang();
+}
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const GROUPS_DATA = {
+  active:   [],
+  finished: [],
+  invites:  []
+};
+
+const TOURNAMENTS = [
+  {name_en:'FIFA World Cup 2026',name_es:'Mundial FIFA 2026',emoji:'🌍',grad:'linear-gradient(135deg,#00c853,#007a35)',free:false,desc_en:'48 teams, USA/Mexico/Canada','desc_es':'48 equipos, EE.UU./México/Canadá'},
+  {name_en:'Champions League 2025-26',name_es:'Champions League 2025-26',emoji:'⭐',grad:'linear-gradient(135deg,#1877f2,#0a4fa8)',free:true,desc_en:'Free up to 10 users',desc_es:'Gratis hasta 10 usuarios'},
+  {name_en:'Copa América 2024',name_es:'Copa América 2024',emoji:'🏆',grad:'linear-gradient(135deg,#f59e0b,#d97706)',free:true,desc_en:'CONMEBOL tournament',desc_es:'Torneo CONMEBOL'},
+  {name_en:'South American Qualifiers',name_es:'Eliminatorias Sudamericanas',emoji:'⚽',grad:'linear-gradient(135deg,#8b5cf6,#6d28d9)',free:true,desc_en:'Road to World Cup 2026',desc_es:'Camino al Mundial 2026'},
+  {name_en:'UEFA Euro 2024',name_es:'UEFA Euro 2024',emoji:'🇩🇪',grad:'linear-gradient(135deg,#ec4899,#be185d)',free:false,desc_en:'24 European national teams',desc_es:'24 selecciones europeas'},
+  {name_en:'Copa Libertadores',name_es:'Copa Libertadores',emoji:'🦁',grad:'linear-gradient(135deg,#f97316,#c2410c)',free:true,desc_en:'Free up to 50 users',desc_es:'Gratis hasta 50 usuarios'},
+];
+
+let currentFilter = 'active';
+let currentUser = null;
+let currentGroupId = null;
+let chatHistory = [];
+
+// ─── ROUTING ────────────────────────────────────────────────────────────────
+function showPage(id, tabEl){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
+  document.getElementById(id).classList.add('visible');
+  if(tabEl){
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+  }
+  if(id==='torneos-page') renderTournaments();
+  if(id==='ai-page' && chatHistory.length===0) initChat();
+}
+
+function goHome(){
+  if(currentUser) showPage('dashboard', document.querySelector('.nav-tab'));
+  else showPage('login-page');
+}
+
+// ─── AUTH ────────────────────────────────────────────────────────────────────
+function doLogin(){
+  const name = document.getElementById('nm').value.trim();
+  const email = document.getElementById('em').value.trim();
+  const pw = document.getElementById('pw').value;
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('login-err');
+  if(!name||!email||!pw){
+    err.querySelector('span').textContent = lang==='es' ? 'Por favor completa todos los campos.' : 'Please fill in all fields.';
+    err.classList.add('visible'); return;
+  }
+  err.classList.remove('visible');
+  btn.innerHTML = '<span class="ld-row"><span class="spinner"></span> ...</span>';
+  btn.disabled = true;
+  setTimeout(()=>{
+    btn.innerHTML = T('login_btn'); btn.disabled = false;
+    if(email==='wrong@test.com'){ err.querySelector('span').textContent = T('login_err'); err.classList.add('visible'); return; }
+    loginSuccess(name, email);
+  }, 1200);
+}
+
+function socialLogin(prov){
+  showToast('🔄 '+prov+'...');
+  setTimeout(()=>loginSuccess('Alex Rivera', 'alex@example.com'), 1400);
+}
+
+function loginSuccess(name, email){
+  currentUser = {name, email};
+  const ini = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const shortName = name.split(' ')[0]+(name.split(' ')[1]?' '+name.split(' ')[1][0]+'.':'');
+  document.getElementById('nav-av').textContent = ini;
+  document.getElementById('nav-uname').textContent = shortName;
+  document.getElementById('dd-name').textContent = name;
+  document.getElementById('dd-email').textContent = email||'';
+  document.getElementById('nav-out').style.display = 'none';
+  document.getElementById('nav-in').style.display = 'flex';
+  document.getElementById('nav-tabs').style.display = 'flex';
+  showPage('dashboard', document.querySelector('.nav-tab'));
+  renderGroups('active');
+  showToast('👋 '+T('welcome')+', '+name.split(' ')[0]+'!');
+}
+
+function doLogout(){
+  currentUser = null;
+  chatHistory = [];
+  apiKey = '';
+  document.getElementById('nav-out').style.display = 'flex';
+  document.getElementById('nav-in').style.display = 'none';
+  document.getElementById('nav-tabs').style.display = 'none';
+  document.getElementById('nm').value = '';
+  document.getElementById('em').value = '';
+  document.getElementById('pw').value = '';
+  document.getElementById('login-err').classList.remove('visible');
+  document.getElementById('api-notice').style.display = 'flex';
+  document.getElementById('api-key-input').value = '';
+  closeDropdown();
+  showPage('login-page');
+  showToast(lang==='es' ? '👋 Sesión cerrada' : '👋 Logged out');
+}
+
+function toggleDropdown(){
+  document.getElementById('user-dropdown').classList.toggle('open');
+}
+function closeDropdown(){
+  document.getElementById('user-dropdown').classList.remove('open');
+}
+function goDashboard(){
+  showPage('dashboard', document.querySelector('.nav-tab'));
+  closeDropdown();
+}
+function goAI(){
+  showPage('ai-page', document.querySelectorAll('.nav-tab')[1]);
+  closeDropdown();
+}
+// close on outside click
+document.addEventListener('click', e=>{
+  const wrap = document.getElementById('nav-user-wrap');
+  if(wrap && !wrap.contains(e.target)) closeDropdown();
+});
+
+// ─── GROUPS ────────────────────────────────────────────────────────────────
+function filterG(f, el){
+  currentFilter = f;
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderGroups(f);
+}
+
+function renderGroups(f){
+  const grid = document.getElementById('cards-grid');
+  const empty = document.getElementById('empty-state');
+  const items = GROUPS_DATA[f]||[];
+  if(!items.length){
+    grid.innerHTML='';
+    empty.classList.add('visible');
+    // update empty state text depending on tab
+    const titles = {active:{en:'No groups yet',es:'Aún no tienes grupos'},finished:{en:'No finished groups',es:'No hay grupos finalizados'},invites:{en:'No pending invitations',es:'Sin invitaciones pendientes'}};
+    const subs   = {active:{en:'Create your first pool and invite friends to compete',es:'Crea tu primera polla e invita amigos a competir'},finished:{en:'Your completed pools will appear here',es:'Tus pollas completadas aparecerán aquí'},invites:{en:'When someone invites you to a pool, it will show here',es:'Cuando te inviten a una polla aparecerá aquí'}};
+    empty.querySelector('h3').textContent = (titles[f]||titles.active)[lang];
+    empty.querySelector('p').textContent  = (subs[f]||subs.active)[lang];
+    // show/hide the CTA button only on active tab
+    const cta = empty.querySelector('.empty-cta');
+    if(cta) cta.style.display = f==='active' ? 'flex' : 'none';
+    return;
+  }
+  empty.classList.remove('visible');
+  grid.innerHTML = items.map(g=>buildCard(g,f)).join('');
+}
+
+function buildCard(g, f){
+  const isInvite = f==='invites', isFin = f==='finished';
+  const nm = lang==='es' ? g.name_es : g.name_en;
+  const tn = lang==='es' ? g.tournament_es : g.tournament_en;
+  const badge = g.admin ? `<span class="gbadge">${T('admin_badge')}</span>` : (isFin ? `<span class="gbadge">${T('finished_badge')}</span>` : '');
+  const footer = isInvite ? `
+    <div class="gfooter" style="gap:8px">
+      <button onclick="acceptInvite(${g.id},event)" style="flex:1;padding:8px;background:var(--green);color:var(--bg);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:800;cursor:pointer">${T('accept')}</button>
+      <button onclick="declineInvite(${g.id},event)" style="flex:1;padding:8px;background:var(--surface2);color:var(--muted);border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer">${T('decline')}</button>
+    </div>` : `
+    <div class="gfooter">
+      <div><span class="rank-pos">#${g.rank}</span> <span class="rank-of">${T('rank_of')} ${g.total}</span></div>
+      <div><div class="pts-num">${g.points}</div><div class="pts-lbl">${T('points')}</div></div>
+    </div>`;
+  return `<div class="gcard" onclick="openGroup(${g.id})">
+    <div class="gbanner" style="background:${g.grad}">${badge}<span class="bemoji">${g.emoji}</span></div>
+    <div class="gbody">
+      <div class="gtournament">${tn}</div>
+      <div class="gname">${nm}</div>
+      <div class="gmeta">
+        <span>👥 ${g.participants} ${T('participants')}</span>
+        <span>${isInvite ? '📩 '+T('invitation') : '🗓️ '+g.matches+' '+T('matches')}</span>
+      </div>
+    </div>${footer}</div>`;
+}
+
+function openGroup(id){
+  // find in all categories
+  const g = [...GROUPS_DATA.active,...GROUPS_DATA.finished].find(x=>x.id===id);
+  if(!g) return;
+  currentGroupId = id;
+
+  // populate header
+  document.getElementById('gd-name').textContent = lang==='es' ? g.name_es : g.name_en;
+  document.getElementById('gd-tournament').textContent = lang==='es' ? g.tournament_es : g.tournament_en;
+  const dot = document.getElementById('gd-banner-dot');
+  dot.textContent = g.emoji;
+  dot.style.background = g.grad;
+
+  // reset to predictions tab
+  switchGroupTab('predictions', document.getElementById('pred-tab'));
+  renderMatches(g);
+  renderLeaderboard(g);
+
+  showPage('group-detail');
+}
+
+function backToDashboard(){
+  showPage('dashboard', document.querySelector('.nav-tab'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('.nav-tab').classList.add('active');
+}
+
+function switchGroupTab(tab, el){
+  document.querySelectorAll('#group-detail .tbtn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-predictions').style.display = tab==='predictions' ? 'block' : 'none';
+  document.getElementById('tab-leaderboard').style.display = tab==='leaderboard' ? 'block' : 'none';
+}
+
+// ── MATCH DATA per tournament key ───────────────────────────────────────────
+const MATCH_TEMPLATES = {
+  'World Cup 2026': [
+    {id:'m1',home:'USA',homeFlag:'🇺🇸',away:'Mexico',awayFlag:'🇲🇽',date:'Jun 11',status:'upcoming'},
+    {id:'m2',home:'Brazil',homeFlag:'🇧🇷',away:'Argentina',awayFlag:'🇦🇷',date:'Jun 12',status:'upcoming'},
+    {id:'m3',home:'France',homeFlag:'🇫🇷',away:'Germany',awayFlag:'🇩🇪',date:'Jun 13',status:'upcoming'},
+    {id:'m4',home:'Spain',homeFlag:'🇪🇸',away:'England',awayFlag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',date:'Jun 14',status:'upcoming'},
+    {id:'m5',home:'Portugal',homeFlag:'🇵🇹',away:'Netherlands',awayFlag:'🇳🇱',date:'Jun 15',status:'upcoming'},
+    {id:'m6',home:'Colombia',homeFlag:'🇨🇴',away:'Uruguay',awayFlag:'🇺🇾',date:'Jun 16',status:'upcoming'},
+  ],
+  'Mundial 2026': [
+    {id:'m1',home:'EE.UU.',homeFlag:'🇺🇸',away:'México',awayFlag:'🇲🇽',date:'11 Jun',status:'upcoming'},
+    {id:'m2',home:'Brasil',homeFlag:'🇧🇷',away:'Argentina',awayFlag:'🇦🇷',date:'12 Jun',status:'upcoming'},
+    {id:'m3',home:'Francia',homeFlag:'🇫🇷',away:'Alemania',awayFlag:'🇩🇪',date:'13 Jun',status:'upcoming'},
+    {id:'m4',home:'España',homeFlag:'🇪🇸',away:'Inglaterra',awayFlag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',date:'14 Jun',status:'upcoming'},
+    {id:'m5',home:'Portugal',homeFlag:'🇵🇹',away:'Países Bajos',awayFlag:'🇳🇱',date:'15 Jun',status:'upcoming'},
+    {id:'m6',home:'Colombia',homeFlag:'🇨🇴',away:'Uruguay',awayFlag:'🇺🇾',date:'16 Jun',status:'upcoming'},
+  ],
+  'Champions League 2025-26': [
+    {id:'c1',home:'Real Madrid',homeFlag:'⚪',away:'Barcelona',awayFlag:'🔵',date:'Feb 18',status:'upcoming'},
+    {id:'c2',home:'Man City',homeFlag:'🔵',away:'PSG',awayFlag:'🔴',date:'Feb 19',status:'upcoming'},
+    {id:'c3',home:'Bayern',homeFlag:'🔴',away:'Arsenal',awayFlag:'🔴',date:'Feb 25',status:'upcoming'},
+    {id:'c4',home:'Inter',homeFlag:'⚫',away:'Liverpool',awayFlag:'🔴',date:'Feb 26',status:'upcoming'},
+    {id:'c5',home:'Atletico',homeFlag:'🔴',away:'Dortmund',awayFlag:'🟡',date:'Mar 4',status:'upcoming'},
+  ],
+  'Copa América 2024': [
+    {id:'ca1',home:'Argentina',homeFlag:'🇦🇷',away:'Chile',awayFlag:'🇨🇱',date:'Jun 20',status:'done',result:'1-0'},
+    {id:'ca2',home:'Brazil',homeFlag:'🇧🇷',away:'Colombia',awayFlag:'🇨🇴',date:'Jun 21',status:'done',result:'1-1'},
+    {id:'ca3',home:'Uruguay',homeFlag:'🇺🇾',away:'Panama',awayFlag:'🇵🇦',date:'Jun 23',status:'done',result:'3-1'},
+    {id:'ca4',home:'Venezuela',homeFlag:'🇻🇪',away:'Ecuador',awayFlag:'🇪🇨',date:'Jun 22',status:'done',result:'2-1'},
+  ],
+  'South American Qualifiers': [
+    {id:'sa1',home:'Argentina',homeFlag:'🇦🇷',away:'Bolivia',awayFlag:'🇧🇴',date:'Mar 21',status:'upcoming'},
+    {id:'sa2',home:'Brazil',homeFlag:'🇧🇷',away:'Paraguay',awayFlag:'🇵🇾',date:'Mar 21',status:'upcoming'},
+    {id:'sa3',home:'Colombia',homeFlag:'🇨🇴',away:'Peru',awayFlag:'🇵🇪',date:'Mar 25',status:'upcoming'},
+    {id:'sa4',home:'Chile',homeFlag:'🇨🇱',away:'Ecuador',awayFlag:'🇪🇨',date:'Mar 25',status:'upcoming'},
+    {id:'sa5',home:'Venezuela',homeFlag:'🇻🇪',away:'Uruguay',awayFlag:'🇺🇾',date:'Mar 25',status:'upcoming'},
+  ],
+  'Eliminatorias Sudamericanas': [
+    {id:'sa1',home:'Argentina',homeFlag:'🇦🇷',away:'Bolivia',awayFlag:'🇧🇴',date:'21 Mar',status:'upcoming'},
+    {id:'sa2',home:'Brasil',homeFlag:'🇧🇷',away:'Paraguay',awayFlag:'🇵🇾',date:'21 Mar',status:'upcoming'},
+    {id:'sa3',home:'Colombia',homeFlag:'🇨🇴',away:'Perú',awayFlag:'🇵🇪',date:'25 Mar',status:'upcoming'},
+    {id:'sa4',home:'Chile',homeFlag:'🇨🇱',away:'Ecuador',awayFlag:'🇪🇨',date:'25 Mar',status:'upcoming'},
+    {id:'sa5',home:'Venezuela',homeFlag:'🇻🇪',away:'Uruguay',awayFlag:'🇺🇾',date:'25 Mar',status:'upcoming'},
+  ],
+};
+
+function getMatches(g){
+  const key = lang==='es' ? g.tournament_es : g.tournament_en;
+  return MATCH_TEMPLATES[key] || MATCH_TEMPLATES[g.tournament_en] || MATCH_TEMPLATES[g.tournament_es] || [];
+}
+
+function renderMatches(g){
+  const matches = getMatches(g);
+  const preds = g.predictions || {};
+  const list = document.getElementById('matches-list');
+
+  if(!matches.length){
+    list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted)">
+      <div style="font-size:48px;margin-bottom:12px">🗓️</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text)">No matches scheduled yet</div>
+      <div style="font-size:13px;margin-top:6px">Matches will appear here when the tournament begins</div>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = matches.map(m => {
+    const p = preds[m.id] || {};
+    const hasPred = p.home !== undefined && p.away !== undefined;
+    const isDone = m.status === 'done';
+    const statusClass = m.status === 'live' ? 'status-live' : m.status === 'done' ? 'status-done' : 'status-upcoming';
+    const statusLabel = m.status === 'live' ? '🔴 LIVE' : m.status === 'done' ? `✅ ${m.result||'FT'}` : '🕐 Upcoming';
+    return `
+    <div class="match-card${hasPred?' predicted':''}" id="mc-${m.id}">
+      <div class="team-block">
+        <span class="team-flag">${m.homeFlag}</span>
+        <div class="team-name">${m.home}<small>Home</small></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+        <div class="match-meta">
+          <span class="match-date">${m.date}</span>
+          <span class="match-status ${statusClass}">${statusLabel}</span>
+        </div>
+        <div class="score-inputs">
+          <input class="score-inp" type="number" min="0" max="20" id="h-${m.id}"
+            value="${hasPred?p.home:''}" placeholder="-"
+            ${isDone?'disabled':''} oninput="markPredicted('${m.id}')">
+          <span class="score-sep">:</span>
+          <input class="score-inp" type="number" min="0" max="20" id="a-${m.id}"
+            value="${hasPred?p.away:''}" placeholder="-"
+            ${isDone?'disabled':''} oninput="markPredicted('${m.id}')">
+        </div>
+      </div>
+      <div class="team-block away">
+        <span class="team-flag">${m.awayFlag}</span>
+        <div class="team-name">${m.away}<small>Away</small></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function markPredicted(mid){
+  const card = document.getElementById('mc-'+mid);
+  const h = document.getElementById('h-'+mid).value;
+  const a = document.getElementById('a-'+mid).value;
+  if(h!=='' && a!=='') card.classList.add('predicted');
+  else card.classList.remove('predicted');
+}
+
+function savePredictions(){
+  const g = [...GROUPS_DATA.active,...GROUPS_DATA.finished].find(x=>x.id===currentGroupId);
+  if(!g) return;
+  if(!g.predictions) g.predictions = {};
+  const matches = getMatches(g);
+  let saved = 0;
+  matches.forEach(m => {
+    const h = document.getElementById('h-'+m.id);
+    const a = document.getElementById('a-'+m.id);
+    if(h && a && h.value!=='' && a.value!==''){
+      g.predictions[m.id] = {home:parseInt(h.value), away:parseInt(a.value)};
+      saved++;
+    }
+  });
+  // recalculate points based on saved predictions
+  g.points = (g.points||0) + saved * 5;
+  showToast(`✅ ${saved} prediction${saved!==1?'s':''} saved! +${saved*5} pts`);
+}
+
+function renderLeaderboard(g){
+  const you = currentUser ? currentUser.name : 'You';
+  const fakeRows = [
+    {name: you, pts: g.points||0, you:true},
+    {name:'Carlos M.',pts:120},{name:'Sofia R.',pts:98},
+    {name:'Diego L.',pts:75},{name:'Ana P.',pts:60},
+  ].sort((a,b)=>b.pts-a.pts);
+
+  const posClass = (i) => i===0?'gold':i===1?'silver':i===2?'bronze':'';
+  document.getElementById('leaderboard-list').innerHTML = fakeRows.map((r,i)=>`
+    <div class="lb-row" style="${r.you?'border-color:rgba(0,200,83,.4);background:rgba(0,200,83,.05)':''}">
+      <div class="lb-pos ${posClass(i)}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</div>
+      <div class="lb-name">${r.name}${r.you?' <span style="font-size:10px;background:rgba(0,200,83,.15);color:var(--green);padding:2px 8px;border-radius:50px;font-weight:700">YOU</span>':''}</div>
+      <div style="text-align:right"><div class="lb-pts">${r.pts}</div><div class="lb-pts-lbl">pts</div></div>
+    </div>`).join('');
+}
+
+function acceptInvite(id, e){
+  e.stopPropagation();
+  const idx = GROUPS_DATA.invites.findIndex(g=>g.id===id);
+  if(idx>=0){
+    const g = GROUPS_DATA.invites.splice(idx,1)[0];
+    g.invite=false; g.rank=GROUPS_DATA.active.length+1; g.total=g.participants; g.points=0;
+    GROUPS_DATA.active.unshift(g);
+  }
+  renderGroups('invites'); showToast(T('invite_accepted'));
+}
+
+function declineInvite(id, e){
+  e.stopPropagation();
+  GROUPS_DATA.invites = GROUPS_DATA.invites.filter(g=>g.id!==id);
+  renderGroups('invites'); showToast(T('invite_declined'));
+}
+
+// ─── TOURNAMENTS ────────────────────────────────────────────────────────────
+function renderTournaments(){
+  const g = document.getElementById('tournaments-grid');
+  if(!g) return;
+  g.innerHTML = TOURNAMENTS.map(t=>{
+    const nm = lang==='es' ? t.name_es : t.name_en;
+    const desc = lang==='es' ? t.desc_es : t.desc_en;
+    return `<div class="gcard" onclick="showToast('🏆 ${nm}')">
+      <div class="gbanner" style="background:${t.grad}">
+        ${t.free ? `<span class="gbadge">${lang==='es'?'Gratis':'Free'}</span>` : ''}
+        <span class="bemoji">${t.emoji}</span>
+      </div>
+      <div class="gbody">
+        <div class="gtournament">${desc}</div>
+        <div class="gname">${nm}</div>
+        <div class="gmeta"><span>⚽ ${lang==='es'?'Jugar ahora':'Play now'}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────
+function showModal(){ document.getElementById('modal').classList.add('visible'); }
+function hideModal(){ document.getElementById('modal').classList.remove('visible'); }
+function selT(el){ document.querySelectorAll('.topt').forEach(t=>t.classList.remove('sel')); el.classList.add('sel'); }
+function createGroup(){
+  const nm = document.getElementById('gname').value.trim();
+  if(!nm){ showToast(T('enter_group_name')); return; }
+  const sel = document.querySelector('.topt.sel');
+  const tn_en = sel.querySelector('[data-i18n]') ? T(sel.querySelector('[data-i18n]').getAttribute('data-i18n')) : 'Tournament';
+  const emoji = sel.querySelector('span').textContent;
+  const grads = ['linear-gradient(135deg,#00c853,#007a35)','linear-gradient(135deg,#1877f2,#0a4fa8)','linear-gradient(135deg,#f59e0b,#d97706)','linear-gradient(135deg,#8b5cf6,#6d28d9)'];
+  GROUPS_DATA.active.unshift({id:Date.now(),name_en:nm,name_es:nm,tournament_en:tn_en,tournament_es:tn_en,emoji,grad:grads[Math.floor(Math.random()*grads.length)],participants:1,matches:0,rank:1,total:1,points:0,admin:true});
+  hideModal(); document.getElementById('gname').value='';
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.tbtn').classList.add('active');
+  currentFilter='active'; renderGroups('active');
+  showToast(T('group_created'));
+}
+
+// ─── AI CHAT ────────────────────────────────────────────────────────────────
+function saveApiKey(){
+  const k = document.getElementById('api-key-input').value.trim();
+  if(!k || !k.startsWith('sk-')){ showToast('⚠️ Invalid key format'); return; }
+  apiKey = k;
+  document.getElementById('api-notice').style.display='none';
+  showToast(T('key_saved'));
+  if(chatHistory.length===0) initChat();
+}
+
+function initChat(){
+  chatHistory = [];
+  const welcome = T('ai_welcome');
+  addBubble('ai', welcome);
+}
+
+function addBubble(role, text){
+  const msgs = document.getElementById('chat-msgs');
+  const isAI = role==='ai';
+  const formatted = text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>');
+  const html = `<div class="msg ${isAI?'':'user'}">
+    <div class="msg-icon ${isAI?'ai':'user-i'}">${isAI?'✨':'👤'}</div>
+    <div class="bubble ${isAI?'ai-b':'user-b'}">${formatted}</div>
+  </div>`;
+  msgs.insertAdjacentHTML('beforeend', html);
+  msgs.scrollTop = msgs.scrollHeight;
+  chatHistory.push({role: isAI?'assistant':'user', content: text});
+}
+
+function showThinking(){
+  const msgs = document.getElementById('chat-msgs');
+  const id = 'thinking-'+Date.now();
+  msgs.insertAdjacentHTML('beforeend', `<div class="msg" id="${id}">
+    <div class="msg-icon ai">✨</div>
+    <div class="bubble ai-b"><div class="thinking"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>
+  </div>`);
+  msgs.scrollTop = msgs.scrollHeight;
+  return id;
+}
+
+async function sendMsg(){
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value = '';
+  inp.style.height='auto';
+  addBubble('user', text);
+  await callClaude(text);
+}
+
+async function sendQuick(key){
+  const prompt = T(key+'_prompt');
+  if(!prompt) return;
+  showPage('ai-page', document.querySelectorAll('.nav-tab')[1]);
+  if(chatHistory.length===0) initChat();
+  addBubble('user', prompt);
+  await callClaude(prompt);
+}
+
+async function callClaude(userMsg){
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+
+  if(!apiKey){
+    addBubble('ai', T('no_api_key'));
+    btn.disabled = false;
+    return;
+  }
+
+  const thinkId = showThinking();
+
+  const systemPrompt = lang==='es'
+    ? 'Eres un experto asistente de predicciones de fútbol para la plataforma "Predicciones Fútbol". Ayudas a los usuarios a predecir resultados de partidos, analizar torneos y optimizar su estrategia en pollas de fútbol. Responde en español, de forma entusiasta y con conocimiento profundo de fútbol. Usa emojis relevantes. Máximo 300 palabras por respuesta.'
+    : 'You are an expert soccer predictions assistant for the "Predicciones Fútbol" platform. You help users predict match outcomes, analyze tournaments, and optimize their soccer pool strategy. Respond enthusiastically with deep soccer knowledge. Use relevant emojis. Maximum 300 words per response.';
+
+  const messages = [
+    ...chatHistory.filter((_,i)=>i<chatHistory.length-1).slice(-8),
+    { role:'user', content: userMsg }
+  ];
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'x-api-key':apiKey, 'anthropic-version':'2023-06-01' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:600,
+        system: systemPrompt,
+        messages
+      })
+    });
+
+    const el = document.getElementById(thinkId);
+    if(el) el.remove();
+
+    if(!res.ok){
+      const err = await res.json().catch(()=>({}));
+      const msg = err?.error?.message || `API Error ${res.status}`;
+      addBubble('ai', `❌ ${msg}`);
+      btn.disabled = false;
+      return;
+    }
+
+    const data = await res.json();
+    const reply = data.content?.map(c=>c.type==='text'?c.text:'').join('') || '(no response)';
+    addBubble('ai', reply);
+  } catch(e){
+    const el = document.getElementById(thinkId);
+    if(el) el.remove();
+    addBubble('ai', '❌ Network error. Check your connection and API key.');
+  }
+  btn.disabled = false;
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('visible');
+  toastTimer = setTimeout(()=>t.classList.remove('visible'), 3000);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────
+applyLang();
+</script>
+</body>
+</html>
